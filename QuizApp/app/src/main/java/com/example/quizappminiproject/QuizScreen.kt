@@ -1,6 +1,5 @@
 package com.example.quizappminiproject
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -12,9 +11,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,123 +24,158 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 
-
-//[question[option],question[option],question[option]]
 @Composable
 fun QuizScreen(
-    navController: NavHostController
+    navController: NavHostController,
+    viewModel: QuizViewModel = viewModel()
 ) {
+    val uiState by viewModel.uiState.collectAsState()
 
-    val context = LocalContext.current
-
-    val question = listOf(
-        "What is the capital of India??" to listOf("London", "Delhi", "Mumbai", "Pune"),
-        "Which is the largest planet in our Solar System??" to listOf("Earth", "Mars", "Uranus", "Jupiter"),
-        "what is 9 + 5??" to listOf("15", "36", "94", "14"),
-        "Which is the national flower of India??" to listOf("Rose", "Hibiscus", "Lotus", "Jasmine"),
-        "Which Sport is Leo Messi Associated to??" to listOf("Cricket", "Football", "Table Tennis", "Javelin")
-    )
-
-    val correctAnswers = listOf(1,3,3,2,1)
-
-//    state variables
-    var currentQuestionIndex by remember { mutableStateOf(0) }
-    var selectedAnswer by remember { mutableStateOf(-1) }
-    var score by remember { mutableStateOf(0) }
-
-//    Current Question Data
-    val currentquestion = question[currentQuestionIndex]
-    val questiontext = currentquestion.first
-    val options = currentquestion.second
-
-//    actual ui building
     Column(
         modifier = Modifier
-            .padding(16.dp)
-            .fillMaxSize(),
+            .fillMaxSize()
+            .padding(16.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "Question ${currentQuestionIndex + 1} of ${question.size}",
-            fontSize = 14.sp,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
+        when (val state = uiState) {
+            is QuizUiState.Initial -> {
+                QuizTopicInput(onGenerateClick = { topic ->
+                    viewModel.generateQuiz(topic)
+                })
+            }
+            is QuizUiState.Loading -> {
+                CircularProgressIndicator()
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("Generating your quiz...")
+            }
+            is QuizUiState.Success -> {
+                QuizContent(
+                    quizData = state.quizData,
+                    viewModel = viewModel,
+                    onQuizFinished = { score, totalQuestions ->
+                        navController.navigate("result/$score")
+                    }
 
-        LinearProgressIndicator(
-            progress = (currentQuestionIndex + 1).toFloat()/ question.size,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 24.dp)
-        )
-
-//        Queston Text
-        Text(
-            text = questiontext,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(bottom = 24.dp)
-        )
-//        options
-        options.forEachIndexed{index, option ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-                    .selectable(
-                        selected = selectedAnswer == index,
-                        onClick = { selectedAnswer = index }
-                    ),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (selectedAnswer == index) Color.Blue else Color.White
                 )
-            ) {
-                Text(
-                    text = option,
-                    modifier = Modifier.padding(16.dp),
-                    fontSize = 16.sp
-                )
-
+            }
+            is QuizUiState.Error -> {
+                Text(text = "Error: ${state.message}")
+                Button(onClick = { viewModel.generateQuiz("Science") /* Or reset state */ }) {
+                    Text("Retry")
+                }
             }
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(16.dp))
+@Composable
+fun QuizTopicInput(onGenerateClick: (String) -> Unit) {
+    var topic by remember { mutableStateOf("") }
 
-        Button(
-            onClick = {
-                if (selectedAnswer == correctAnswers[currentQuestionIndex]){
-                    score++
-                    Toast.makeText(context, "Well done your Answer was correct Score =  $score", Toast.LENGTH_SHORT).show()
-                }
+    Text(
+        text = "Quiz App",
+        fontSize = 24.sp,
+        fontWeight = FontWeight.Bold
+    )
+    Spacer(modifier = Modifier.height(16.dp))
+    OutlinedTextField(
+        value = topic,
+        onValueChange = { topic = it },
+        label = { Text("Enter a topic for the quiz") },
+        modifier = Modifier.fillMaxWidth()
+    )
+    Spacer(modifier = Modifier.height(16.dp))
+    Button(
+        onClick = { onGenerateClick(topic) },
+        enabled = topic.isNotBlank(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+    ) {
+        Text("Generate Quiz", fontSize = 16.sp)
+    }
+}
 
-                if(currentQuestionIndex < question.size - 1 ){
-                    currentQuestionIndex++
-                    selectedAnswer = -1
-                }else{
-                    navController.navigate("result/$score")
-                }
-            },
-            enabled = selectedAnswer != -1,
-            modifier = Modifier.fillMaxWidth()
-                .height(56.dp)
-        ){
+@Composable
+fun QuizContent(
+    quizData: QuizData,
+    viewModel: QuizViewModel,
+    onQuizFinished: (Int, Int) -> Unit
+) {
+    val currentQuestionIndex by viewModel.currentQuestionIndex.collectAsState()
+    val selectedAnswer by viewModel.selectedAnswer.collectAsState()
+    val score by viewModel.score.collectAsState()
+    val quizFinished by viewModel.quizFinished.collectAsState()
 
+    if (quizFinished) {
+        onQuizFinished(score, quizData.questions.size)
+    }
+
+    val currentQuestion = quizData.questions[currentQuestionIndex]
+    val questionText = currentQuestion.question
+    val options = currentQuestion.options
+
+    Text(
+        text = "Question ${currentQuestionIndex + 1} of ${quizData.questions.size}",
+        fontSize = 14.sp,
+        modifier = Modifier.padding(bottom = 8.dp)
+    )
+
+    LinearProgressIndicator(
+        progress = { (currentQuestionIndex + 1).toFloat() / quizData.questions.size },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 24.dp)
+    )
+    Text(
+        text = questionText,
+        fontSize = 20.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier.padding(bottom = 24.dp)
+    )
+
+    options.forEachIndexed { index, option ->
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp)
+                .selectable(
+                    selected = selectedAnswer == index,
+                    onClick = { viewModel.selectAnswer(index) }
+                ),
+            colors = CardDefaults.cardColors(
+                containerColor = if (selectedAnswer == index) Color.Blue.copy(alpha = 0.5f) else Color.White
+            )
+        ) {
             Text(
-                text = "Next Question",
+                text = option,
+                modifier = Modifier.padding(16.dp),
                 fontSize = 16.sp
             )
         }
-
-
-
     }
 
+    Spacer(modifier = Modifier.height(16.dp))
 
+    Button(
+        onClick = {
+            viewModel.nextQuestion()
+        },
+        enabled = selectedAnswer != null,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+    ) {
+        Text(
+            text = if (currentQuestionIndex < quizData.questions.size - 1) "Next Question" else "Finish Quiz",
+            fontSize = 16.sp
+        )
+    }
 }
-
