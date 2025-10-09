@@ -13,6 +13,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,9 +52,12 @@ fun QuizScreen(
                 })
             }
             is QuizUiState.Loading -> {
-                CircularProgressIndicator()
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("Generating your quiz...")
+                Text(
+                    text = "Generating your quiz...",
+                    color = MaterialTheme.colorScheme.onBackground
+                )
             }
             is QuizUiState.Success -> {
                 QuizContent(
@@ -66,7 +70,10 @@ fun QuizScreen(
                 )
             }
             is QuizUiState.Error -> {
-                Text(text = "Error: ${state.message}")
+                Text(
+                    text = "Error: ${state.message}",
+                    color = MaterialTheme.colorScheme.error
+                )
                 Button(onClick = { viewModel.generateQuiz("Science") /* Or reset state */ }) {
                     Text("Retry")
                 }
@@ -82,7 +89,8 @@ fun QuizTopicInput(onGenerateClick: (String) -> Unit) {
     Text(
         text = "Quiz App",
         fontSize = 24.sp,
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onBackground
     )
     Spacer(modifier = Modifier.height(16.dp))
     OutlinedTextField(
@@ -125,11 +133,13 @@ fun QuizContent(
     Text(
         text = "Question ${currentQuestionIndex + 1} of ${quizData.questions.size}",
         fontSize = 14.sp,
+        color = MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.padding(bottom = 8.dp)
     )
 
     LinearProgressIndicator(
         progress = { (currentQuestionIndex + 1).toFloat() / quizData.questions.size },
+        color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 24.dp)
@@ -138,6 +148,7 @@ fun QuizContent(
         text = questionText,
         fontSize = 20.sp,
         fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.padding(bottom = 24.dp)
     )
 
@@ -151,13 +162,20 @@ fun QuizContent(
                     onClick = { viewModel.selectAnswer(index) }
                 ),
             colors = CardDefaults.cardColors(
-                containerColor = if (selectedAnswer == index) Color.Blue.copy(alpha = 0.5f) else Color.White
+                containerColor = if (selectedAnswer == index)
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+                else
+                    MaterialTheme.colorScheme.surface
             )
         ) {
             Text(
                 text = option,
                 modifier = Modifier.padding(16.dp),
-                fontSize = 16.sp
+                fontSize = 16.sp,
+                color = if (selectedAnswer == index)
+                    MaterialTheme.colorScheme.onPrimary
+                else
+                    MaterialTheme.colorScheme.onSurface
             )
         }
     }
