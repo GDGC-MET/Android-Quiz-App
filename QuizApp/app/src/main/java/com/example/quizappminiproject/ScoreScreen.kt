@@ -19,7 +19,8 @@ import androidx.compose.foundation.layout.height
 
 @Composable
 fun Score(
-    score : Int
+    score : Int,
+    totalQuestions: Int
 )
 {
 
@@ -56,7 +57,7 @@ fun Score(
         )
 
         Text(
-            text = "0$score / 05",
+            text = "$score / $totalQuestions",
             fontSize = 36.sp,
             fontWeight = FontWeight.Bold,
             color = Color.Black
