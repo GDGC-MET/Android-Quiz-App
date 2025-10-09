@@ -6,11 +6,11 @@ A modern Android quiz application built with Kotlin and Jetpack Compose that pro
 
 | Home Screen | Quiz Interface | Question Screen |
 |-------------|----------------|-----------------|
-| ![Home Screen](../WhatsApp%20Image%202025-10-09%20at%203.57.33%20PM.jpeg) | ![Quiz Interface](../WhatsApp%20Image%202025-10-09%20at%203.57.34%20PM.jpeg) | ![Question Screen](../WhatsApp%20Image%202025-10-09%20at%203.57.34%20PM(1).jpeg) |
+| ![Home Screen](WhatsApp%20Image%202025-10-09%20at%203.57.33%20PM.jpeg) | ![Quiz Interface](WhatsApp%20Image%202025-10-09%20at%203.57.34%20PM.jpeg) | ![Question Screen](WhatsApp%20Image%202025-10-09%20at%203.57.34%20PM(1).jpeg) |
 
 | Results Screen | Score Display | App Overview |
 |----------------|---------------|--------------|
-| ![Results Screen](../WhatsApp%20Image%202025-10-09%20at%203.57.35%20PM.jpeg) | ![Score Display](../WhatsApp%20Image%202025-10-09%20at%203.57.35%20PM(1).jpeg) | ![App Overview](../WhatsApp%20Image%202025-10-09%20at%203.57.36%20PM.jpeg) |
+| ![Results Screen](WhatsApp%20Image%202025-10-09%20at%203.57.35%20PM.jpeg) | ![Score Display](WhatsApp%20Image%202025-10-09%20at%203.57.35%20PM(1).jpeg) | ![App Overview](WhatsApp%20Image%202025-10-09%20at%203.57.36%20PM.jpeg) |
 
 ## ✨ Features
 
