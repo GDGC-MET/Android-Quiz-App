@@ -1,5 +1,6 @@
 package com.example.quizappminiproject
 
+import NavGraph
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -20,8 +21,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             QuizAppMiniProjectTheme {
                 NavGraph()
-
-
             }
         }
     }
